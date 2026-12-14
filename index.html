@@ -1657,7 +1657,7 @@ function practiceSubmit(form){
  if(capturing)return recordWarn('Wait for the images to finish loading.');
  const k=form.dataset.kind,data=new FormData(form),val=name=>String(data.get(name)||'').trim();
  if(k==='closeaction'){
-  const item=allActions().find(t=>t.key===val('id'));
+  const item=allActions().find(t=>t.key===form.dataset.actionKey);
   if(!item||item.closed)return recordWarn('This action is no longer open.');
   if(!val('proof')||!recordPictures.length)return recordWarn('Add a verification note and at least one evidence image.');
   const rec={kind:'closeaction',label:'Action closure',site:item.site,when:dateText(),lines:[['Action',item.summary],['Owner',item.owner],['Evidence reviewed',val('proof')]],photos:recordPictures.slice()};
@@ -1706,7 +1706,7 @@ function actionsPage(){
 function closePage(key){
  const item=allActions().find(t=>t.key===key&&!t.closed);if(!item)return actionsPage();
  recordPictures=[];
- return `<div class="take">${pageIntro('actions','Actions','Practice only','Verify an action')}<form id="practice" class="formCard fieldForm" data-kind="closeaction" autocomplete="off"><input type="hidden" name="id" value="${esc(item.key)}"><h3>${esc(item.summary)}</h3><p>${esc(item.site)} · ${esc(item.owner)} · ${niceDay(item.due)}</p>${dInput('proof','What was done and how did you verify it?','Use imaginary details','','area')}${photoFields('A sample photo is required for closure.')}${recordHint()}<button class="solid full" type="submit">Close practice action</button></form></div>`
+ return `<div class="take">${pageIntro('actions','Actions','Practice only','Verify an action')}<form id="practice" class="formCard fieldForm" data-kind="closeaction" autocomplete="off" data-action-key="${esc(item.key)}"><h3>${esc(item.summary)}</h3><p>${esc(item.site)} · ${esc(item.owner)} · ${niceDay(item.due)}</p>${dInput('proof','What was done and how did you verify it?','Use imaginary details','','area')}${photoFields('A sample photo is required for closure.')}${recordHint()}<button class="solid full" type="submit">Close practice action</button></form></div>`
 }
 function recordsPage(){
  return pageIntro('me','My EG','Practice only','My records','Records and evidence are kept in this tab until you reload or clear them. Export any samples you want to keep.')+
@@ -1962,15 +1962,15 @@ function extraInput(el){
 }
 function extraChange(el){
  if(el.id==='proofInput')captureEvidence(el);
- if(el.form?.id==='practice'){
+ if(el.form&&el.form===$('practice')){
   if(el.name==='document'&&$('talkPrompt')){superTopic=+el.value;$('talkPrompt').innerHTML=talkCard(superTopic)}
   syncFields(el.form)
  }
 }
 document.addEventListener('submit',e=>{
  e.preventDefault();
- if(e.target.id==='practice')practiceSubmit(e.target);
- if(e.target.id==='staffAccess')staffLogin(e.target)
+ if(e.target===$('practice'))practiceSubmit(e.target);
+ if(e.target===$('staffAccess'))staffLogin(e.target)
 });
 
 
